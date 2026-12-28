@@ -1,0 +1,14 @@
+# Copie para profiles.yml (local) ou configure via variáveis de ambiente.
+# Nunca commitar credenciais reais.
+ia_mercado_trabalho:
+  target: dev
+  outputs:
+    dev:
+      type: postgres
+      host: localhost
+      port: 5432
+      user: portfolio
+      password: portfolio
+      dbname: ia_trabalho
+      schema: public
+      threads: 4

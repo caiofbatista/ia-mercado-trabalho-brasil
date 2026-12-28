@@ -1,0 +1,54 @@
+name: pipeline-mensal
+
+on:
+  schedule:
+    # Dia 5 de cada mês, 12:00 UTC (09:00 em Brasília).
+    # Ajustar conforme o calendário de divulgação do Novo CAGED.
+    - cron: "0 12 5 * *"
+  workflow_dispatch:
+    inputs:
+      competencia:
+        description: "Competência AAAA-MM (vazio = mês anterior ao atual)"
+        required: false
+        type: string
+
+jobs:
+  pipeline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependências
+        run: pip install -r requirements.txt
+
+      - name: Extrair CAGED
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          COMPETENCIA="${{ inputs.competencia }}"
+          if [ -z "$COMPETENCIA" ]; then
+            COMPETENCIA=$(date -d "last month" +%Y-%m)
+          fi
+          python src/extract_caged.py --competencia "$COMPETENCIA"
+
+      - name: Extrair IBGE/PNAD
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: python src/extract_ibge.py
+
+      - name: Transformar com dbt
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        working-directory: dbt
+        run: |
+          dbt run
+          dbt test
+
+      - name: Exportar dados do dashboard
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: python src/export_dashboard.py

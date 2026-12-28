@@ -1,0 +1,17 @@
+name: ia_mercado_trabalho
+version: "1.0.0"
+config-version: 2
+
+profile: ia_mercado_trabalho
+
+model-paths: ["models"]
+test-paths: ["tests"]
+
+models:
+  ia_mercado_trabalho:
+    silver:
+      +schema: silver
+      +materialized: table
+    gold:
+      +schema: gold
+      +materialized: table

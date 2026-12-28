@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IA no Mercado de Trabalho Brasileiro</title>
+</head>
+<body>
+  <h1>IA no Mercado de Trabalho Brasileiro</h1>
+  <p>Dashboard em construção. Os dados serão carregados de <code>dados.json</code>,
+     exportado pelo pipeline a cada execução mensal.</p>
+  <p id="atualizacao"></p>
+  <script>
+    fetch("dados.json")
+      .then(r => r.json())
+      .then(d => {
+        document.getElementById("atualizacao").textContent =
+          "Última competência: " + d.competencia + " · atualizado em " + d.atualizado_em;
+      })
+      .catch(() => {
+        document.getElementById("atualizacao").textContent =
+          "Ainda sem dados exportados.";
+      });
+  </script>
+</body>
+</html>
